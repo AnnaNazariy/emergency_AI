@@ -1,0 +1,61 @@
+﻿@model AiEvaluationAllViewModel
+
+@{
+    ViewData["Title"] = "Порівняння моделей";
+
+    string Percent(double value)
+    {
+        return (value * 100).ToString("0.00") + "%";
+    }
+}
+
+<div class="panel">
+    <h2>Порівняння Zero-shot і навченої моделі</h2>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Модель</th>
+                    <th>К-сть прикладів</th>
+                    <th>Тип події</th>
+                    <th>Терміновість</th>
+                    <th>Загальна точність</th>
+                    <th>Адреси</th>
+                    <th>Повністю правильно</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Zero_Shot != null)
+                {
+                    <tr>
+                        <td>Zero-shot</td>
+                        <td>@Model.Zero_Shot.Total_Samples</td>
+                        <td>@Percent(Model.Zero_Shot.Event_Type_Accuracy)</td>
+                        <td>@Percent(Model.Zero_Shot.Urgency_Level_Accuracy)</td>
+                        <td>@Percent(Model.Zero_Shot.Overall_Accuracy)</td>
+                        <td>@Percent(Model.Zero_Shot.Address_Detection_Rate)</td>
+                        <td>@Model.Zero_Shot.Full_Correct / @Model.Zero_Shot.Total_Samples</td>
+                    </tr>
+                }
+
+                @if (Model.Trained != null)
+                {
+                    <tr>
+                        <td>Fine-tuned XLM-RoBERTa</td>
+                        <td>@Model.Trained.Total_Samples</td>
+                        <td>@Percent(Model.Trained.Event_Type_Accuracy)</td>
+                        <td>@Percent(Model.Trained.Urgency_Level_Accuracy)</td>
+                        <td>@Percent(Model.Trained.Overall_Accuracy)</td>
+                        <td>@Percent(Model.Trained.Address_Detection_Rate)</td>
+                        <td>@Model.Trained.Full_Correct / @Model.Trained.Total_Samples</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-light">Назад</a>
+    </div>
+</div>

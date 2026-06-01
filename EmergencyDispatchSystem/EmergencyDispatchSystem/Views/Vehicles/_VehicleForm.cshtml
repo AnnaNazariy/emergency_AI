@@ -1,0 +1,45 @@
+﻿@model Vehicle
+
+<div class="form-grid">
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" />
+        <span asp-validation-for="Name"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="PlateNumber"></label>
+        <input asp-for="PlateNumber" />
+        <span asp-validation-for="PlateNumber"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="VehicleType"></label>
+        <select asp-for="VehicleType" asp-items="Html.GetEnumSelectList<UnitType>()"></select>
+        <span asp-validation-for="VehicleType"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Status"></label>
+        <select asp-for="Status" asp-items="Html.GetEnumSelectList<VehicleStatus>()"></select>
+        <span asp-validation-for="Status"></span>
+    </div>
+
+    <div class="form-group wide">
+        <label asp-for="EmergencyUnitId">Підрозділ</label>
+        <select asp-for="EmergencyUnitId" asp-items="ViewBag.EmergencyUnits"></select>
+        <span asp-validation-for="EmergencyUnitId"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="CurrentLatitude"></label>
+        <input asp-for="CurrentLatitude" type="number" step="0.000001" />
+        <span asp-validation-for="CurrentLatitude"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="CurrentLongitude"></label>
+        <input asp-for="CurrentLongitude" type="number" step="0.000001" />
+        <span asp-validation-for="CurrentLongitude"></span>
+    </div>
+</div>

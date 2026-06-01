@@ -1,0 +1,99 @@
+﻿@model EmergencyUnit
+
+@{
+    ViewData["Title"] = "Деталі підрозділу";
+}
+
+<div class="details-grid">
+    <div class="panel">
+        <h2>@Model.Name</h2>
+
+        <div class="details-list">
+            <div><span>Тип:</span> <strong>@Model.UnitType</strong></div>
+            <div><span>Адреса:</span> <strong>@Model.Address</strong></div>
+            <div><span>Координати:</span> <strong>@Model.Latitude, @Model.Longitude</strong></div>
+            <div>
+                <span>Статус:</span>
+                @if (Model.IsActive)
+                {
+                    <strong class="text-success">Активний</strong>
+                }
+                else
+                {
+                    <strong class="text-muted">Неактивний</strong>
+                }
+            </div>
+        </div>
+
+        <div class="form-actions">
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редагувати</a>
+            }
+
+            <a asp-action="Index" class="btn btn-light">Назад</a>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Машини підрозділу</h3>
+
+        @if (Model.Vehicles.Any())
+        {
+            <table class="data-table compact">
+                <thead>
+                    <tr>
+                        <th>Назва</th>
+                        <th>Номер</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vehicle in Model.Vehicles)
+                    {
+                        <tr>
+                            <td>@vehicle.Name</td>
+                            <td>@vehicle.PlateNumber</td>
+                            <td>@vehicle.Status</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="empty-text">Машини ще не додані.</p>
+        }
+    </div>
+
+    <div class="panel">
+        <h3>Екіпажі підрозділу</h3>
+
+        @if (Model.Crews.Any())
+        {
+            <table class="data-table compact">
+                <thead>
+                    <tr>
+                        <th>Назва</th>
+                        <th>Статус</th>
+                        <th>Учасники</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var crew in Model.Crews)
+                    {
+                        <tr>
+                            <td>@crew.Name</td>
+                            <td>@crew.Status</td>
+                            <td>@crew.CrewMembers.Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="empty-text">Екіпажі ще не додані.</p>
+        }
+    </div>
+</div>

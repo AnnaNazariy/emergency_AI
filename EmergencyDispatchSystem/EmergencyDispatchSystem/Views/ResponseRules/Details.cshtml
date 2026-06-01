@@ -1,0 +1,33 @@
+﻿@model ResponseRule
+
+@{
+    ViewData["Title"] = "Деталі правила";
+}
+
+<div class="panel">
+    <h2>@Model.EventType → @Model.RequiredUnitType</h2>
+
+    <div class="details-list">
+        <div><span>Тип події:</span> <strong>@Model.EventType</strong></div>
+        <div><span>Терміновість:</span> <strong>@Model.UrgencyLevel</strong></div>
+        <div><span>Потрібна служба:</span> <strong>@Model.RequiredUnitType</strong></div>
+        <div><span>Пріоритет:</span> <strong>@Model.Priority</strong></div>
+        <div>
+            <span>Статус:</span>
+            @if (Model.IsActive)
+            {
+                <strong class="text-success">Активне</strong>
+            }
+            else
+            {
+                <strong class="text-muted">Неактивне</strong>
+            }
+        </div>
+        <div><span>Опис:</span> <strong>@Model.Description</strong></div>
+    </div>
+
+    <div class="form-actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редагувати</a>
+        <a asp-action="Index" class="btn btn-light">Назад</a>
+    </div>
+</div>

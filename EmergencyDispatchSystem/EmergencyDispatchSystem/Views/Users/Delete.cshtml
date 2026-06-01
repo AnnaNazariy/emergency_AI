@@ -1,0 +1,40 @@
+﻿@model UserDetailsViewModel
+
+@{
+    ViewData["Title"] = "Видалення користувача";
+}
+
+<div class="panel danger-panel">
+    <h2>Видалити користувача?</h2>
+
+    <p>
+        Ви дійсно хочете видалити
+        <strong>@Model.FullName</strong>?
+    </p>
+
+    <div class="details-list">
+        <div>
+            <span>Email:</span>
+            <strong>@Model.Email</strong>
+        </div>
+
+        <div>
+            <span>Ролі:</span>
+            <strong>@string.Join(", ", Model.Roles)</strong>
+        </div>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">
+                Видалити
+            </button>
+
+            <a asp-action="Index" class="btn btn-light">
+                Скасувати
+            </a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,26 @@
+﻿@model Incident
+
+@{
+    ViewData["Title"] = "Видалити звернення";
+}
+
+<div class="panel danger-panel">
+    <h2>Видалити звернення?</h2>
+
+    <p>
+        Ви дійсно хочете видалити звернення
+        <strong>@Model.EventTypeUk</strong>
+        від <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong>?
+    </p>
+
+    <p class="incident-text">@Model.Transcript</p>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Так, видалити</button>
+            <a asp-action="Index" class="btn btn-light">Скасувати</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,23 @@
+﻿@model ResponseRule
+
+@{
+    ViewData["Title"] = "Видалити правило";
+}
+
+<div class="panel danger-panel">
+    <h2>Видалити правило реагування?</h2>
+
+    <p>
+        Ви дійсно хочете видалити правило
+        <strong>@Model.EventType → @Model.RequiredUnitType</strong>?
+    </p>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Так, видалити</button>
+            <a asp-action="Index" class="btn btn-light">Скасувати</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,6 @@
+{
+  "default_classifier_mode": "trained",
+  "confidence_warning_threshold": 0.6,
+  "address_extraction_enabled": true,
+  "training_api_enabled": true
+}

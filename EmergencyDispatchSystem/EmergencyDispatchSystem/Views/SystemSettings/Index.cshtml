@@ -1,0 +1,70 @@
+﻿@model SystemSettingsViewModel
+
+@{
+    ViewData["Title"] = "Налаштування системи";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert-success">@TempData["Success"]</div>
+}
+
+<div class="panel form-panel">
+    <form asp-action="Index" method="post" class="form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-grid">
+            <div class="form-group wide">
+                <label asp-for="AiServiceBaseUrl"></label>
+                <input asp-for="AiServiceBaseUrl" />
+                <span asp-validation-for="AiServiceBaseUrl"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="MaxSearchDistanceKm"></label>
+                <input asp-for="MaxSearchDistanceKm" type="number" step="0.1" />
+                <span asp-validation-for="MaxSearchDistanceKm"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="MinAiConfidence"></label>
+                <input asp-for="MinAiConfidence" type="number" step="0.01" min="0" max="1" />
+                <span asp-validation-for="MinAiConfidence"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DefaultCity"></label>
+                <input asp-for="DefaultCity" />
+                <span asp-validation-for="DefaultCity"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DefaultRegion"></label>
+                <input asp-for="DefaultRegion" />
+                <span asp-validation-for="DefaultRegion"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DefaultCountry"></label>
+                <input asp-for="DefaultCountry" />
+                <span asp-validation-for="DefaultCountry"></span>
+            </div>
+
+            <label class="check-row wide">
+                <input asp-for="AutoRecommendUnit" />
+                <span>Автоматично рекомендувати підрозділ</span>
+            </label>
+
+            <label class="check-row wide">
+                <input asp-for="AutoRecommendVehicle" />
+                <span>Автоматично рекомендувати машину</span>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Зберегти</button>
+        </div>
+    </form>
+</div>

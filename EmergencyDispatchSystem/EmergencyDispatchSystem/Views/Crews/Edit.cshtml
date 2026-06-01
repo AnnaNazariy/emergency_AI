@@ -1,0 +1,18 @@
+﻿@model Crew
+
+@{
+    ViewData["Title"] = "Редагувати екіпаж";
+}
+
+<div class="panel form-panel">
+    <form asp-action="Edit" method="post" class="form">
+        <input type="hidden" asp-for="Id" />
+
+        <partial name="_CrewForm" model="Model" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+            <a asp-action="Index" class="btn btn-light">Назад</a>
+        </div>
+    </form>
+</div>

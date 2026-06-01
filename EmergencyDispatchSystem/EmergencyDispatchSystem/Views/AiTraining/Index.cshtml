@@ -1,0 +1,185 @@
+﻿@model AiTrainingSampleRequestViewModel
+
+@{
+    ViewData["Title"] = "Донавчання AI";
+
+    var samplesInfo = ViewBag.SamplesInfo as AiTrainingSamplesInfoViewModel;
+    var trainingStatus = ViewBag.TrainingStatus as AiTrainingStatusViewModel;
+    var classes = ViewBag.Classes as AiClassesViewModel;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="danger-message">@TempData["Error"]</div>
+}
+
+<div class="dashboard-grid">
+    <div class="stat-card info">
+        <span>Реальні приклади</span>
+        <strong>@(samplesInfo?.Real_Samples_Count ?? 0)</strong>
+    </div>
+
+    <div class="stat-card @(trainingStatus?.Is_Training == true ? "warning" : "success")">
+        <span>Статус навчання</span>
+        <strong>@(trainingStatus?.Is_Training == true ? "Активне" : "Очікує")</strong>
+    </div>
+
+    <div class="stat-card warning">
+        <span>Останній запуск</span>
+        <strong>@(trainingStatus?.Last_Started_At ?? "—")</strong>
+    </div>
+
+    <div class="stat-card danger">
+        <span>Остання помилка</span>
+        <strong>@(trainingStatus?.Last_Error ?? "—")</strong>
+    </div>
+</div>
+
+<div class="details-grid">
+    <div class="panel">
+        <h2>Додати реальний приклад</h2>
+
+        <form asp-action="AddSample" method="post" class="form">
+            <div class="form-group">
+                <label asp-for="Text"></label>
+                <textarea asp-for="Text" rows="6" placeholder="Наприклад: На вулиці Руській 248 чути запах газу..."></textarea>
+                <span asp-validation-for="Text"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Event_Type"></label>
+                <select asp-for="Event_Type">
+                    <option value="">Оберіть тип</option>
+
+                    @if (classes?.Event_Types != null)
+                    {
+                        foreach (var item in classes.Event_Types)
+                        {
+                            <option value="@item.Key">@item.Value (@item.Key)</option>
+                        }
+                    }
+                    else
+                    {
+                        <option value="fire">Пожежа</option>
+                        <option value="traffic_accident">ДТП</option>
+                        <option value="gas_leak">Витік газу</option>
+                        <option value="flood">Затоплення</option>
+                        <option value="medical">Медична ситуація</option>
+                    }
+                </select>
+                <span asp-validation-for="Event_Type"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Urgency_Level"></label>
+                <select asp-for="Urgency_Level">
+                    <option value="">Оберіть терміновість</option>
+
+                    @if (classes?.Urgency_Levels != null)
+                    {
+                        foreach (var level in classes.Urgency_Levels)
+                        {
+                            <option value="@level">@level</option>
+                        }
+                    }
+                    else
+                    {
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                    }
+                </select>
+                <span asp-validation-for="Urgency_Level"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Додати приклад</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Статус донавчання</h2>
+
+        <div class="details-list">
+            <div><span>Повідомлення:</span> <strong>@(trainingStatus?.Message ?? "Немає даних")</strong></div>
+            <div><span>Виконується:</span> <strong>@(trainingStatus?.Is_Training == true ? "Так" : "Ні")</strong></div>
+            <div><span>Початок:</span> <strong>@(trainingStatus?.Last_Started_At ?? "—")</strong></div>
+            <div><span>Завершення:</span> <strong>@(trainingStatus?.Last_Finished_At ?? "—")</strong></div>
+            <div><span>Помилка:</span> <strong>@(trainingStatus?.Last_Error ?? "—")</strong></div>
+        </div>
+
+        <form asp-action="StartTraining" method="post">
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"
+                        disabled="@(trainingStatus?.Is_Training == true)">
+                    Запустити донавчання
+                </button>
+
+                <a asp-action="Index" class="btn btn-light">Оновити статус</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Приклади за типами подій</h2>
+
+        @if (samplesInfo?.Event_Type_Counts?.Any() == true)
+        {
+            <table class="data-table compact">
+                <thead>
+                    <tr>
+                        <th>Тип</th>
+                        <th>Кількість</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in samplesInfo.Event_Type_Counts)
+                    {
+                        <tr>
+                            <td>@item.Key</td>
+                            <td>@item.Value</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="empty-text">Реальні приклади ще не додавались.</p>
+        }
+    </div>
+
+    <div class="panel">
+        <h2>Приклади за терміновістю</h2>
+
+        @if (samplesInfo?.Urgency_Level_Counts?.Any() == true)
+        {
+            <table class="data-table compact">
+                <thead>
+                    <tr>
+                        <th>Рівень</th>
+                        <th>Кількість</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in samplesInfo.Urgency_Level_Counts)
+                    {
+                        <tr>
+                            <td>@item.Key</td>
+                            <td>@item.Value</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="empty-text">Реальні приклади ще не додавались.</p>
+        }
+    </div>
+</div>

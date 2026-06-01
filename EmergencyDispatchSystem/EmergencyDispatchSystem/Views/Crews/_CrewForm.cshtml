@@ -1,0 +1,21 @@
+﻿@model Crew
+
+<div class="form-grid">
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" />
+        <span asp-validation-for="Name"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Status"></label>
+        <select asp-for="Status" asp-items="Html.GetEnumSelectList<CrewStatus>()"></select>
+        <span asp-validation-for="Status"></span>
+    </div>
+
+    <div class="form-group wide">
+        <label asp-for="EmergencyUnitId">Підрозділ</label>
+        <select asp-for="EmergencyUnitId" asp-items="ViewBag.EmergencyUnits"></select>
+        <span asp-validation-for="EmergencyUnitId"></span>
+    </div>
+</div>

@@ -1,0 +1,77 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - EmergencyDispatchSystem</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">EDS</div>
+                <div>
+                    <div class="brand-title">Emergency Dispatch</div>
+                    <div class="brand-subtitle">AI dispatcher panel</div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="DispatcherPanel" asp-action="Index">Панель диспетчера</a>
+                    <a asp-controller="Incidents" asp-action="Index">Звернення</a>
+                    <a asp-controller="DispatchAssignments" asp-action="Index">Диспетчеризація</a>
+                    <a asp-controller="Vehicles" asp-action="Index">Машини</a>
+                    <a asp-controller="Crews" asp-action="Index">Екіпажі</a>
+                    <a asp-controller="EmergencyUnits" asp-action="Index">Підрозділи</a>
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                    {
+                        <a asp-controller="ResponseRules" asp-action="Index">Правила реагування</a>
+                        <a asp-controller="SystemSettings" asp-action="Index">Налаштування системи</a>
+                        <a asp-controller="AiModule" asp-action="Index">Налаштування Python-AI-модуля</a>
+                        <a asp-controller="AiEvaluation" asp-action="Index">Оцінювання AI</a>
+                        <a asp-controller="AiTraining" asp-action="Index">Донавчання AI</a>
+                    }
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Users" asp-action="Index">Користувачі</a>
+                    }
+                }
+            </nav>
+        </aside>
+
+        <main class="main-area">
+            <header class="topbar">
+                <div>
+                    <div class="page-label">Система диспетчеризації</div>
+                    <h1>@ViewData["Title"]</h1>
+                </div>
+
+                <div class="topbar-user">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span>@User.Identity.Name</span>
+
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-light">Вийти</button>
+                        </form>
+                    }
+                </div>
+            </header>
+
+            <section class="content">
+                @RenderBody()
+            </section>
+        </main>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

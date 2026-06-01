@@ -1,0 +1,177 @@
+﻿@model ResponseRulesIndexViewModel
+
+@{
+    ViewData["Title"] = "Правила реагування";
+
+    string ToggleOrder(string column)
+    {
+        if (Model.SortBy == column && Model.SortOrder == "asc")
+        {
+            return "desc";
+        }
+
+        return "asc";
+    }
+}
+
+<div class="page-actions">
+    <form method="get" class="filter-bar">
+        <input type="text" name="search" value="@Model.Search" placeholder="Пошук за типом або описом..." />
+
+        <select name="eventType">
+            <option value="">Усі події</option>
+            <option value="fire" selected="@(Model.EventType == "fire")">Пожежа</option>
+            <option value="traffic_accident" selected="@(Model.EventType == "traffic_accident")">ДТП</option>
+            <option value="gas_leak" selected="@(Model.EventType == "gas_leak")">Витік газу</option>
+            <option value="flood" selected="@(Model.EventType == "flood")">Затоплення</option>
+            <option value="medical" selected="@(Model.EventType == "medical")">Медична ситуація</option>
+        </select>
+
+        <select name="urgencyLevel" asp-for="UrgencyLevel" asp-items="Html.GetEnumSelectList<UrgencyLevel>()">
+            <option value="">Усі рівні</option>
+        </select>
+
+        <select name="requiredUnitType" asp-for="RequiredUnitType" asp-items="Html.GetEnumSelectList<UnitType>()">
+            <option value="">Усі служби</option>
+        </select>
+
+        <select name="isActive">
+            <option value="">Будь-який статус</option>
+            <option value="true" selected="@(Model.IsActive == true)">Активні</option>
+            <option value="false" selected="@(Model.IsActive == false)">Неактивні</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Знайти</button>
+        <a asp-action="Index" class="btn btn-light">Очистити</a>
+    </form>
+
+    <a asp-action="Create" class="btn btn-primary">+ Додати правило</a>
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-eventType="@Model.EventType"
+                           asp-route-urgencyLevel="@Model.UrgencyLevel"
+                           asp-route-requiredUnitType="@Model.RequiredUnitType"
+                           asp-route-isActive="@Model.IsActive"
+                           asp-route-sortBy="event"
+                           asp-route-sortOrder="@ToggleOrder("event")">
+                            Подія
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-eventType="@Model.EventType"
+                           asp-route-urgencyLevel="@Model.UrgencyLevel"
+                           asp-route-requiredUnitType="@Model.RequiredUnitType"
+                           asp-route-isActive="@Model.IsActive"
+                           asp-route-sortBy="urgency"
+                           asp-route-sortOrder="@ToggleOrder("urgency")">
+                            Терміновість
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-eventType="@Model.EventType"
+                           asp-route-urgencyLevel="@Model.UrgencyLevel"
+                           asp-route-requiredUnitType="@Model.RequiredUnitType"
+                           asp-route-isActive="@Model.IsActive"
+                           asp-route-sortBy="unit"
+                           asp-route-sortOrder="@ToggleOrder("unit")">
+                            Служба
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-eventType="@Model.EventType"
+                           asp-route-urgencyLevel="@Model.UrgencyLevel"
+                           asp-route-requiredUnitType="@Model.RequiredUnitType"
+                           asp-route-isActive="@Model.IsActive"
+                           asp-route-sortBy="priority"
+                           asp-route-sortOrder="@ToggleOrder("priority")">
+                            Пріоритет
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-eventType="@Model.EventType"
+                           asp-route-urgencyLevel="@Model.UrgencyLevel"
+                           asp-route-requiredUnitType="@Model.RequiredUnitType"
+                           asp-route-isActive="@Model.IsActive"
+                           asp-route-sortBy="active"
+                           asp-route-sortOrder="@ToggleOrder("active")">
+                            Статус
+                        </a>
+                    </th>
+                    <th>Опис</th>
+                    <th class="table-actions-col">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.EventType</td>
+                        <td>
+                            <span class="badge urgency-@item.UrgencyLevel.ToString().ToLower()">@item.UrgencyLevel</span>
+                        </td>
+                        <td>@item.RequiredUnitType</td>
+                        <td>@item.Priority</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge success">Активне</span>
+                            }
+                            else
+                            {
+                                <span class="badge muted">Неактивне</span>
+                            }
+                        </td>
+                        <td>@item.Description</td>
+                        <td class="table-actions">
+                            <a asp-action="Details" asp-route-id="@item.Id">Деталі</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id">Редагувати</a>
+
+                            <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post">
+                                <button type="submit">@(item.IsActive ? "Вимкнути" : "Увімкнути")</button>
+                            </form>
+
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="danger-link">Видалити</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="pagination">
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                <a class="@(i == Model.Page ? "active" : "")"
+                   asp-action="Index"
+                   asp-route-search="@Model.Search"
+                   asp-route-eventType="@Model.EventType"
+                   asp-route-urgencyLevel="@Model.UrgencyLevel"
+                   asp-route-requiredUnitType="@Model.RequiredUnitType"
+                   asp-route-isActive="@Model.IsActive"
+                   asp-route-sortBy="@Model.SortBy"
+                   asp-route-sortOrder="@Model.SortOrder"
+                   asp-route-page="@i">
+                    @i
+                </a>
+            }
+        </div>
+    }
+</div>

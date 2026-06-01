@@ -1,0 +1,24 @@
+﻿@model DispatchAssignment
+
+@{
+    ViewData["Title"] = "Видалити призначення";
+}
+
+<div class="panel danger-panel">
+    <h2>Видалити призначення?</h2>
+
+    <p>
+        Ви дійсно хочете видалити призначення
+        <strong>#@Model.Id</strong> для звернення
+        <strong>@Model.Incident?.EventTypeUk</strong>?
+    </p>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Так, видалити</button>
+            <a asp-action="Index" class="btn btn-light">Скасувати</a>
+        </div>
+    </form>
+</div>

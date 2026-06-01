@@ -1,0 +1,54 @@
+﻿@{
+    ViewData["Title"] = "Оцінювання AI-моделей";
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="danger-message">@TempData["Error"]</div>
+}
+
+<div class="panel">
+    <h2>Оцінювання моделей</h2>
+
+    <p class="empty-text">
+        Система перевіряє моделі на тестовому наборі emergency evaluation samples.
+        Порівнюються правильність визначення типу події, рівня терміновості,
+        повна правильність результату та частка знайдених адрес.
+    </p>
+
+    <div class="form-actions">
+        <form asp-action="EvaluateZeroShot" method="post">
+            <button type="submit" class="btn btn-light">Оцінити Zero-shot</button>
+        </form>
+
+        <form asp-action="EvaluateTrained" method="post">
+            <button type="submit" class="btn btn-primary">Оцінити навчену модель</button>
+        </form>
+
+        <form asp-action="EvaluateAll" method="post">
+            <button type="submit" class="btn btn-primary">Порівняти обидві</button>
+        </form>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card info">
+        <span>Event Type Accuracy</span>
+        <strong>тип події</strong>
+    </div>
+
+    <div class="stat-card warning">
+        <span>Urgency Accuracy</span>
+        <strong>терміновість</strong>
+    </div>
+
+    <div class="stat-card success">
+        <span>Overall Accuracy</span>
+        <strong>повний збіг</strong>
+    </div>
+
+    <div class="stat-card danger">
+        <span>Address Rate</span>
+        <strong>адреси</strong>
+    </div>
+</div>

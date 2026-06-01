@@ -1,0 +1,107 @@
+﻿@model DispatchRecommendationViewModel
+
+@{
+    ViewData["Title"] = "Рекомендація диспетчеризації";
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="danger-message">@TempData["Error"]</div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert-success">@TempData["Success"]</div>
+}
+
+<div class="details-grid">
+    <div class="panel">
+        <h2>Звернення</h2>
+
+        @if (Model.Incident != null)
+        {
+            <div class="details-list">
+                <div><span>Подія:</span> <strong>@Model.Incident.EventTypeUk</strong></div>
+                <div><span>Терміновість:</span> <strong>@Model.Incident.UrgencyLevel</strong></div>
+                <div><span>Адреса:</span> <strong>@(Model.Incident.DetectedAddress ?? "Не визначено")</strong></div>
+                <div><span>Координати:</span> <strong>@Model.Incident.Latitude, @Model.Incident.Longitude</strong></div>
+                <div><span>AI confidence:</span> <strong>@Model.Incident.Confidence.ToString("0.00")</strong></div>
+            </div>
+
+            <p class="incident-text">@Model.Incident.Transcript</p>
+        }
+        else
+        {
+            <p class="empty-text">Звернення не знайдено.</p>
+        }
+    </div>
+
+    <div class="panel">
+        <h2>Рекомендація</h2>
+
+        @if (Model.Success)
+        {
+            <div class="success-box">@Model.Message</div>
+        }
+        else
+        {
+            <div class="warning-box">@Model.Message</div>
+        }
+
+        @if (Model.ResponseRule != null)
+        {
+            <div class="details-list">
+                <div><span>Правило:</span> <strong>@Model.ResponseRule.EventType → @Model.ResponseRule.RequiredUnitType</strong></div>
+                <div><span>Автоматично підібраний підрозділ:</span> <strong>@(Model.EmergencyUnit?.Name ?? "—")</strong></div>
+                <div><span>Автоматично підібрана машина:</span> <strong>@(Model.Vehicle != null ? $"{Model.Vehicle.Name} ({Model.Vehicle.PlateNumber})" : "—")</strong></div>
+                <div><span>Автоматично підібраний екіпаж:</span> <strong>@(Model.Crew?.Name ?? "—")</strong></div>
+                <div><span>Відстань:</span> <strong>@(Model.DistanceKm?.ToString("0.00") ?? "—") км</strong></div>
+            </div>
+        }
+
+        @if (Model.Incident != null && Model.ResponseRule != null)
+        {
+            <form asp-action="CreateRecommendedAssignment" method="post" class="form">
+                <input type="hidden" name="Incident.Id" value="@Model.Incident.Id" />
+
+                <div class="form-group">
+                    <label>Підрозділ</label>
+                    <select asp-for="SelectedEmergencyUnitId" asp-items="Model.EmergencyUnits">
+                        <option value="">Оберіть підрозділ</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Машина</label>
+                    <select asp-for="SelectedVehicleId" asp-items="Model.Vehicles">
+                        <option value="">Оберіть машину</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Екіпаж</label>
+                    <select asp-for="SelectedCrewId" asp-items="Model.Crews">
+                        <option value="">Оберіть екіпаж</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Коментар диспетчера</label>
+                    <textarea asp-for="DispatcherComment" rows="3"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Створити призначення</button>
+                    <a asp-action="Details" asp-route-id="@Model.Incident.Id" class="btn btn-light">Назад</a>
+                </div>
+            </form>
+        }
+        else if (Model.Incident != null)
+        {
+            <div class="form-actions">
+                <a asp-action="Edit" asp-route-id="@Model.Incident.Id" class="btn btn-primary">Редагувати звернення</a>
+                <a asp-action="Details" asp-route-id="@Model.Incident.Id" class="btn btn-light">Назад</a>
+            </div>
+        }
+    </div>
+</div>

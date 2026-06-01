@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+openai-whisper
+torch
+transformers
+sentencepiece
+protobuf
+datasets
+accelerate
+pandas

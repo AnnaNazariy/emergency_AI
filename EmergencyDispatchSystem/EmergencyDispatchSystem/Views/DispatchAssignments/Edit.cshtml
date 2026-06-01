@@ -1,0 +1,55 @@
+﻿@model DispatchAssignmentEditViewModel
+
+@{
+    ViewData["Title"] = "Редагування призначення";
+}
+
+<div class="panel form-panel">
+    <h2>Редагування призначення</h2>
+
+    <p class="empty-text">
+        @Model.IncidentTitle
+    </p>
+
+    <form asp-action="Edit" method="post" class="form">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="IncidentId" />
+
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-group">
+            <label asp-for="EmergencyUnitId"></label>
+            <select asp-for="EmergencyUnitId" asp-items="Model.EmergencyUnits">
+                <option value="">Оберіть підрозділ</option>
+            </select>
+            <span asp-validation-for="EmergencyUnitId"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="VehicleId"></label>
+            <select asp-for="VehicleId" asp-items="Model.Vehicles">
+                <option value="">Оберіть машину</option>
+            </select>
+            <span asp-validation-for="VehicleId"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="CrewId"></label>
+            <select asp-for="CrewId" asp-items="Model.Crews">
+                <option value="">Оберіть екіпаж</option>
+            </select>
+            <span asp-validation-for="CrewId"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="DispatcherComment"></label>
+            <textarea asp-for="DispatcherComment" rows="4"></textarea>
+            <span asp-validation-for="DispatcherComment"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Зберегти</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light">Назад</a>
+        </div>
+    </form>
+</div>

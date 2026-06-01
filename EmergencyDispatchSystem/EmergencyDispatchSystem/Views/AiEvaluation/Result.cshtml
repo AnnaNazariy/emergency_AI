@@ -1,0 +1,115 @@
+﻿@model AiEvaluationResultViewModel
+
+@{
+    ViewData["Title"] = "Результат оцінювання";
+
+    string Percent(double value)
+    {
+        return (value * 100).ToString("0.00") + "%";
+    }
+}
+
+<div class="dashboard-grid">
+    <div class="stat-card info">
+        <span>Тип події</span>
+        <strong>@Percent(Model.Event_Type_Accuracy)</strong>
+    </div>
+
+    <div class="stat-card warning">
+        <span>Терміновість</span>
+        <strong>@Percent(Model.Urgency_Level_Accuracy)</strong>
+    </div>
+
+    <div class="stat-card success">
+        <span>Загальна точність</span>
+        <strong>@Percent(Model.Overall_Accuracy)</strong>
+    </div>
+
+    <div class="stat-card danger">
+        <span>Визначення адреси</span>
+        <strong>@Percent(Model.Address_Detection_Rate)</strong>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>@Model.Mode</h2>
+
+    <div class="details-list">
+        <div><span>Усього прикладів:</span> <strong>@Model.Total_Samples</strong></div>
+        <div><span>Правильно тип події:</span> <strong>@Model.Event_Correct / @Model.Total_Samples</strong></div>
+        <div><span>Правильно терміновість:</span> <strong>@Model.Urgency_Correct / @Model.Total_Samples</strong></div>
+        <div><span>Повністю правильно:</span> <strong>@Model.Full_Correct / @Model.Total_Samples</strong></div>
+        <div><span>Адресу знайдено:</span> <strong>@Model.Address_Detected / @Model.Total_Samples</strong></div>
+    </div>
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-light">Назад</a>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Деталі тестування</h2>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Текст</th>
+                    <th>Очікуваний тип</th>
+                    <th>Визначений тип</th>
+                    <th>Тип</th>
+                    <th>Очікувана терміновість</th>
+                    <th>Визначена терміновість</th>
+                    <th>Терміновість</th>
+                    <th>Повний збіг</th>
+                    <th>Confidence</th>
+                    <th>Адреса</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Details)
+                {
+                    <tr>
+                        <td class="text-cell">@item.Text</td>
+                        <td>@item.Expected_Event_Type</td>
+                        <td>@item.Predicted_Event_Type</td>
+                        <td>
+                            @if (item.Event_Correct)
+                            {
+                                <span class="badge success">Так</span>
+                            }
+                            else
+                            {
+                                <span class="badge danger">Ні</span>
+                            }
+                        </td>
+                        <td>@item.Expected_Urgency_Level</td>
+                        <td>@item.Predicted_Urgency_Level</td>
+                        <td>
+                            @if (item.Urgency_Correct)
+                            {
+                                <span class="badge success">Так</span>
+                            }
+                            else
+                            {
+                                <span class="badge danger">Ні</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.Full_Correct)
+                            {
+                                <span class="badge success">Так</span>
+                            }
+                            else
+                            {
+                                <span class="badge danger">Ні</span>
+                            }
+                        </td>
+                        <td>@item.Confidence.ToString("0.00")</td>
+                        <td>@(item.Detected_Address ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,128 @@
+﻿@model UsersIndexViewModel
+
+@{
+    ViewData["Title"] = "Користувачі";
+
+    var roles = ViewBag.Roles as List<string> ?? new();
+}
+
+<div class="page-actions">
+    <form method="get" class="filter-bar">
+        <input type="text"
+               name="search"
+               value="@Model.Search"
+               placeholder="Пошук..." />
+
+        <select name="role">
+            <option value="">Усі ролі</option>
+
+            @foreach (var role in roles)
+            {
+                <option value="@role" selected="@(Model.Role == role)">
+                    @role
+                </option>
+            }
+        </select>
+
+        <select name="blocked">
+            <option value="">Усі</option>
+            <option value="false" selected="@(Model.Blocked == false)">
+                Активні
+            </option>
+            <option value="true" selected="@(Model.Blocked == true)">
+                Заблоковані
+            </option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">
+            Знайти
+        </button>
+
+        <a asp-action="Index" class="btn btn-light">
+            Очистити
+        </a>
+    </form>
+
+    <a asp-action="Create" class="btn btn-primary">
+        Створити користувача
+    </a>
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ПІБ</th>
+                    <th>Email</th>
+                    <th>Ролі</th>
+                    <th>Статус</th>
+                    <th>Створено</th>
+                    <th class="table-actions-col">Дії</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.FullName</td>
+
+                        <td>@item.Email</td>
+
+                        <td>
+                            @string.Join(", ", item.Roles)
+                        </td>
+
+                        <td>
+                            @if (item.IsBlocked)
+                            {
+                                <span class="badge danger">
+                                    Заблокований
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge success">
+                                    Активний
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @item.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                        </td>
+
+                        <td class="table-actions">
+                            <a asp-action="Details" asp-route-id="@item.Id">
+                                Деталі
+                            </a>
+
+                            <a asp-action="Edit" asp-route-id="@item.Id">
+                                Редагувати
+                            </a>
+
+                            <a asp-action="ResetPassword" asp-route-id="@item.Id">
+                                Пароль
+                            </a>
+
+                            <a asp-action="Delete" asp-route-id="@item.Id"
+                               class="danger-link">
+                                Видалити
+                            </a>
+
+                            <form asp-action="ToggleBlock"
+                                  asp-route-id="@item.Id"
+                                  method="post">
+                                <button type="submit"
+                                        class="link-button">
+                                    @(item.IsBlocked ? "Розблокувати" : "Заблокувати")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

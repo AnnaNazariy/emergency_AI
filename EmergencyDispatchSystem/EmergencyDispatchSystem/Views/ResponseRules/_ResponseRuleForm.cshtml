@@ -1,0 +1,44 @@
+﻿@model ResponseRule
+
+<div class="form-grid">
+    <div class="form-group">
+        <label asp-for="EventType"></label>
+        <select asp-for="EventType">
+            <option value="fire">Пожежа</option>
+            <option value="traffic_accident">ДТП</option>
+            <option value="gas_leak">Витік газу</option>
+            <option value="flood">Затоплення</option>
+            <option value="medical">Медична ситуація</option>
+        </select>
+        <span asp-validation-for="EventType"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="UrgencyLevel"></label>
+        <select asp-for="UrgencyLevel" asp-items="Html.GetEnumSelectList<UrgencyLevel>()"></select>
+        <span asp-validation-for="UrgencyLevel"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="RequiredUnitType"></label>
+        <select asp-for="RequiredUnitType" asp-items="Html.GetEnumSelectList<UnitType>()"></select>
+        <span asp-validation-for="RequiredUnitType"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Priority"></label>
+        <input asp-for="Priority" type="number" min="1" max="10" />
+        <span asp-validation-for="Priority"></span>
+    </div>
+
+    <div class="form-group wide">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" rows="4"></textarea>
+        <span asp-validation-for="Description"></span>
+    </div>
+
+    <label class="check-row wide">
+        <input asp-for="IsActive" />
+        <span>Правило активне</span>
+    </label>
+</div>

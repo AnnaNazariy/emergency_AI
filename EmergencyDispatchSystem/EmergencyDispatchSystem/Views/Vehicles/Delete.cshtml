@@ -1,0 +1,25 @@
+﻿@model Vehicle
+
+@{
+    ViewData["Title"] = "Видалити машину";
+}
+
+<div class="panel danger-panel">
+    <h2>Видалити машину?</h2>
+
+    <p>
+        Ви дійсно хочете видалити машину
+        <strong>@Model.Name</strong> з номером <strong>@Model.PlateNumber</strong>?
+    </p>
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Так, видалити</button>
+            <a asp-action="Index" class="btn btn-light">Скасувати</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,143 @@
+﻿@model DispatchAssignment
+
+@{
+    ViewData["Title"] = "Деталі призначення";
+}
+
+<div class="details-grid">
+    <div class="panel">
+        <h2>Призначення #@Model.Id</h2>
+
+        <div class="details-list">
+            <div><span>Статус:</span> <strong>@Model.Status</strong></div>
+            <div><span>Створено:</span> <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong></div>
+            <div><span>Підтверджено:</span> <strong>@(Model.ConfirmedAt?.ToString("dd.MM.yyyy HH:mm") ?? "—")</strong></div>
+            <div><span>Завершено:</span> <strong>@(Model.CompletedAt?.ToString("dd.MM.yyyy HH:mm") ?? "—")</strong></div>
+            <div><span>Відстань:</span> <strong>@Model.DistanceKm?.ToString("0.00") км</strong></div>
+        </div>
+
+        <div class="form-actions">
+            @if (Model.Status == AssignmentStatus.Recommended)
+            {
+                <form asp-action="Confirm" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-primary">Підтвердити</button>
+                </form>
+            }
+
+            @if (Model.Status == AssignmentStatus.Confirmed || Model.Status == AssignmentStatus.Recommended)
+            {
+                <form asp-action="Send" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-primary">Відправити машині</button>
+                </form>
+            }
+
+            @if (Model.Status == AssignmentStatus.Sent)
+            {
+                <form asp-action="MarkAccepted" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-light">Позначити прийнятим</button>
+                </form>
+            }
+            @if (Model.Status == AssignmentStatus.Recommended)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                    Редагувати призначення
+                </a>
+            }
+
+
+            @if (Model.Status == AssignmentStatus.Accepted)
+            {
+                <form asp-action="MarkArrived" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-light">Позначити прибуття</button>
+                </form>
+            }
+
+            @if (Model.Status != AssignmentStatus.Completed && Model.Status != AssignmentStatus.Cancelled)
+            {
+                <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-light">Завершити</button>
+                </form>
+
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-danger">Скасувати</button>
+                </form>
+            }
+
+            <a asp-action="Index" class="btn btn-light">Назад</a>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Звернення</h3>
+
+        <div class="details-list">
+            <div><span>Тип:</span> <strong>@Model.Incident?.EventTypeUk</strong></div>
+            <div><span>Терміновість:</span> <strong>@Model.Incident?.UrgencyLevel</strong></div>
+            <div><span>Адреса:</span> <strong>@(Model.Incident?.DetectedAddress ?? "—")</strong></div>
+            <div><span>Координати:</span> <strong>@Model.Incident?.Latitude, @Model.Incident?.Longitude</strong></div>
+        </div>
+
+        <p class="incident-text">@Model.Incident?.Transcript</p>
+
+        @if (Model.Incident != null)
+        {
+            <a asp-controller="Incidents" asp-action="Details" asp-route-id="@Model.Incident.Id" class="btn btn-light">
+                Відкрити звернення
+            </a>
+        }
+    </div>
+
+    <div class="panel">
+        <h3>Ресурси</h3>
+
+        <div class="details-list">
+            <div><span>Підрозділ:</span> <strong>@Model.EmergencyUnit?.Name</strong></div>
+            <div><span>Машина:</span> <strong>@Model.Vehicle?.Name (@Model.Vehicle?.PlateNumber)</strong></div>
+            <div><span>Статус машини:</span> <strong>@Model.Vehicle?.Status</strong></div>
+            <div><span>Екіпаж:</span> <strong>@Model.Crew?.Name</strong></div>
+            <div><span>Статус екіпажу:</span> <strong>@Model.Crew?.Status</strong></div>
+        </div>
+    </div>
+
+    <div class="panel wide-panel">
+        <h3>Учасники екіпажу</h3>
+
+        @if (Model.Crew?.CrewMembers.Any() == true)
+        {
+            <table class="data-table compact">
+                <thead>
+                    <tr>
+                        <th>ПІБ</th>
+                        <th>Посада</th>
+                        <th>Телефон</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model.Crew.CrewMembers)
+                    {
+                        <tr>
+                            <td>@member.FullName</td>
+                            <td>@member.Position</td>
+                            <td>@member.PhoneNumber</td>
+                            <td>
+                                @if (member.IsActive)
+                                {
+                                    <span class="badge success">Активний</span>
+                                }
+                                else
+                                {
+                                    <span class="badge muted">Неактивний</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="empty-text">Учасники екіпажу не вказані.</p>
+        }
+    </div>
+</div>

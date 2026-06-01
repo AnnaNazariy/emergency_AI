@@ -1,0 +1,139 @@
+﻿@model EmergencyUnitsIndexViewModel
+
+@{
+    ViewData["Title"] = "Підрозділи";
+
+    string ToggleOrder(string column)
+    {
+        if (Model.SortBy == column && Model.SortOrder == "asc")
+        {
+            return "desc";
+        }
+
+        return "asc";
+    }
+}
+
+<div class="page-actions">
+    <form method="get" class="filter-bar">
+        <input type="text" name="search" value="@Model.Search" placeholder="Пошук за назвою або адресою..." />
+
+        <select name="unitType" asp-for="UnitType" asp-items="Html.GetEnumSelectList<UnitType>()">
+            <option value="">Усі типи</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Знайти</button>
+        <a asp-action="Index" class="btn btn-light">Очистити</a>
+    </form>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Додати підрозділ</a>
+    }
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-unitType="@Model.UnitType"
+                           asp-route-sortBy="name"
+                           asp-route-sortOrder="@ToggleOrder("name")">
+                            Назва
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-unitType="@Model.UnitType"
+                           asp-route-sortBy="type"
+                           asp-route-sortOrder="@ToggleOrder("type")">
+                            Тип
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-unitType="@Model.UnitType"
+                           asp-route-sortBy="address"
+                           asp-route-sortOrder="@ToggleOrder("address")">
+                            Адреса
+                        </a>
+                    </th>
+                    <th>Координати</th>
+                    <th>Машини</th>
+                    <th>Екіпажі</th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-unitType="@Model.UnitType"
+                           asp-route-sortBy="active"
+                           asp-route-sortOrder="@ToggleOrder("active")">
+                            Статус
+                        </a>
+                    </th>
+                    <th class="table-actions-col">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.UnitType</td>
+                        <td>@item.Address</td>
+                        <td>@item.Latitude, @item.Longitude</td>
+                        <td>@item.Vehicles.Count</td>
+                        <td>@item.Crews.Count</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge success">Активний</span>
+                            }
+                            else
+                            {
+                                <span class="badge muted">Неактивний</span>
+                            }
+                        </td>
+                        <td class="table-actions">
+                            <a asp-action="Details" asp-route-id="@item.Id">Деталі</a>
+
+                            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id">Редагувати</a>
+
+                                <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post">
+                                    <button type="submit">@(item.IsActive ? "Вимкнути" : "Увімкнути")</button>
+                                </form>
+
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="danger-link">Видалити</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="pagination">
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                <a class="@(i == Model.Page ? "active" : "")"
+                   asp-action="Index"
+                   asp-route-search="@Model.Search"
+                   asp-route-unitType="@Model.UnitType"
+                   asp-route-sortBy="@Model.SortBy"
+                   asp-route-sortOrder="@Model.SortOrder"
+                   asp-route-page="@i">
+                    @i
+                </a>
+            }
+        </div>
+    }
+</div>

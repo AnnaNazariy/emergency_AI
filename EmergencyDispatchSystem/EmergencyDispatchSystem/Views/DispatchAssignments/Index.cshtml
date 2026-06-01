@@ -1,0 +1,105 @@
+﻿@model DispatchAssignmentsIndexViewModel
+
+@{
+    ViewData["Title"] = "Диспетчеризація";
+
+    string ToggleOrder(string column)
+    {
+        return Model.SortBy == column && Model.SortOrder == "asc" ? "desc" : "asc";
+    }
+}
+
+<div class="page-actions">
+    <form method="get" class="filter-bar">
+        <input type="text" name="search" value="@Model.Search" placeholder="Пошук за зверненням, підрозділом, машиною..." />
+
+        <select name="status" asp-for="Status" asp-items="Html.GetEnumSelectList<AssignmentStatus>()">
+            <option value="">Усі статуси</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Знайти</button>
+        <a asp-action="Index" class="btn btn-light">Очистити</a>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sortBy="created" asp-route-sortOrder="@ToggleOrder("created")">
+                            Час
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sortBy="incident" asp-route-sortOrder="@ToggleOrder("incident")">
+                            Звернення
+                        </a>
+                    </th>
+                    <th>Підрозділ</th>
+                    <th>Машина</th>
+                    <th>Екіпаж</th>
+                    <th>
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sortBy="distance" asp-route-sortOrder="@ToggleOrder("distance")">
+                            Відстань
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sortBy="status" asp-route-sortOrder="@ToggleOrder("status")">
+                            Статус
+                        </a>
+                    </th>
+                    <th class="table-actions-col">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.CreatedAt.ToString("dd.MM HH:mm")</td>
+                        <td>
+                            <strong>@item.Incident?.EventTypeUk</strong>
+                            <div class="small-muted">@item.Incident?.UrgencyLevel</div>
+                        </td>
+                        <td>@item.EmergencyUnit?.Name</td>
+                        <td>@item.Vehicle?.Name</td>
+                        <td>@item.Crew?.Name</td>
+                        <td>@item.DistanceKm?.ToString("0.00") км</td>
+                        <td>
+                            <span class="badge assignment-@item.Status.ToString().ToLower()">
+                                @item.Status
+                            </span>
+                        </td>
+                        <td class="table-actions">
+                            <a asp-action="Details" asp-route-id="@item.Id">Деталі</a>
+
+                            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="danger-link">Видалити</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="pagination">
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                <a class="@(i == Model.Page ? "active" : "")"
+                   asp-action="Index"
+                   asp-route-search="@Model.Search"
+                   asp-route-status="@Model.Status"
+                   asp-route-sortBy="@Model.SortBy"
+                   asp-route-sortOrder="@Model.SortOrder"
+                   asp-route-page="@i">
+                    @i
+                </a>
+            }
+        </div>
+    }
+</div>

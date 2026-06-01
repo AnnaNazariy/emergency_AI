@@ -1,0 +1,189 @@
+﻿@model DispatcherPanelViewModel
+
+@{
+    ViewData["Title"] = "Панель диспетчера";
+}
+
+<div class="dashboard-grid">
+    <div class="stat-card danger">
+        <span>Нові звернення</span>
+        <strong>@Model.TotalNewIncidents</strong>
+    </div>
+
+    <div class="stat-card warning">
+        <span>Критичні події</span>
+        <strong>@Model.TotalCriticalIncidents</strong>
+    </div>
+
+    <div class="stat-card info">
+        <span>Активні призначення</span>
+        <strong>@Model.TotalActiveAssignments</strong>
+    </div>
+
+    <div class="stat-card success">
+        <span>Доступні машини</span>
+        <strong>@Model.TotalAvailableVehicles</strong>
+    </div>
+</div>
+
+<div class="dispatcher-grid">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Нові звернення</h2>
+            <a asp-controller="Incidents" asp-action="Index" class="mini-link">Усі</a>
+        </div>
+
+        @if (Model.NewIncidents.Any())
+        {
+            <div class="compact-list">
+                @foreach (var item in Model.NewIncidents)
+                {
+                    <a asp-controller="Incidents" asp-action="Details" asp-route-id="@item.Id" class="compact-item">
+                        <div>
+                            <strong>@item.EventTypeUk</strong>
+                            <p>@item.Transcript</p>
+                        </div>
+                        <span class="badge urgency-@item.UrgencyLevel.ToString().ToLower()">@item.UrgencyLevel</span>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="empty-text">Нових звернень немає.</p>
+        }
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Критичні події</h2>
+            <a asp-controller="Incidents" asp-action="Index" asp-route-urgencyLevel="CRITICAL" class="mini-link">Усі</a>
+        </div>
+
+        @if (Model.CriticalIncidents.Any())
+        {
+            <div class="compact-list">
+                @foreach (var item in Model.CriticalIncidents)
+                {
+                    <a asp-controller="Incidents" asp-action="Details" asp-route-id="@item.Id" class="compact-item danger-border">
+                        <div>
+                            <strong>@item.EventTypeUk</strong>
+                            <p>@(item.DetectedAddress ?? item.Transcript)</p>
+                        </div>
+                        <span>@item.CreatedAt.ToString("HH:mm")</span>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="empty-text">Критичних активних подій немає.</p>
+        }
+    </div>
+
+    <div class="panel wide-panel">
+        <div class="panel-header">
+            <h2>Активні призначення</h2>
+            <a asp-controller="DispatchAssignments" asp-action="Index" class="mini-link">Усі</a>
+        </div>
+
+        @if (Model.ActiveAssignments.Any())
+        {
+            <div class="table-wrap">
+                <table class="data-table compact">
+                    <thead>
+                        <tr>
+                            <th>Подія</th>
+                            <th>Підрозділ</th>
+                            <th>Машина</th>
+                            <th>Екіпаж</th>
+                            <th>Статус</th>
+                            <th>Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.ActiveAssignments)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.Incident?.EventTypeUk</strong>
+                                    <div class="small-muted">@item.Incident?.UrgencyLevel</div>
+                                </td>
+                                <td>@item.EmergencyUnit?.Name</td>
+                                <td>@item.Vehicle?.Name</td>
+                                <td>@item.Crew?.Name</td>
+                                <td>
+                                    <span class="badge assignment-@item.Status.ToString().ToLower()">@item.Status</span>
+                                </td>
+                                <td class="table-actions">
+                                    <a asp-controller="DispatchAssignments" asp-action="Details" asp-route-id="@item.Id">Відкрити</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="empty-text">Активних призначень немає.</p>
+        }
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Доступні машини</h2>
+            <a asp-controller="Vehicles" asp-action="Index" asp-route-status="Available" class="mini-link">Усі</a>
+        </div>
+
+        @if (Model.AvailableVehicles.Any())
+        {
+            <div class="compact-list">
+                @foreach (var vehicle in Model.AvailableVehicles)
+                {
+                    <a asp-controller="Vehicles" asp-action="Details" asp-route-id="@vehicle.Id" class="compact-item">
+                        <div>
+                            <strong>@vehicle.Name</strong>
+                            <p>@vehicle.EmergencyUnit?.Name</p>
+                        </div>
+                        <span>@(vehicle.LastTelemetryAt?.ToString("HH:mm") ?? "—")</span>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="empty-text">Доступних машин немає.</p>
+        }
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Зайняті машини</h2>
+            <a asp-controller="Vehicles" asp-action="Index" asp-route-status="Busy" class="mini-link">Усі</a>
+        </div>
+
+        @if (Model.BusyVehicles.Any())
+        {
+            <div class="compact-list">
+                @foreach (var vehicle in Model.BusyVehicles)
+                {
+                    <a asp-controller="Vehicles" asp-action="Details" asp-route-id="@vehicle.Id" class="compact-item">
+                        <div>
+                            <strong>@vehicle.Name</strong>
+                            <p>
+                                @vehicle.CurrentLatitude,
+                                @vehicle.CurrentLongitude
+                            </p>
+                        </div>
+                        <span class="badge status-busy">Busy</span>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="empty-text">Зайнятих машин немає.</p>
+        }
+    </div>
+</div>

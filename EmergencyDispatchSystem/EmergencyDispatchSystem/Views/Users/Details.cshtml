@@ -1,0 +1,50 @@
+﻿@model UserDetailsViewModel
+
+@{
+    ViewData["Title"] = "Деталі користувача";
+}
+
+<div class="panel">
+    <h2>@Model.FullName</h2>
+
+    <div class="details-list">
+        <div>
+            <span>Email:</span>
+            <strong>@Model.Email</strong>
+        </div>
+
+        <div>
+            <span>Ролі:</span>
+            <strong>@string.Join(", ", Model.Roles)</strong>
+        </div>
+
+        <div>
+            <span>Статус:</span>
+
+            @if (Model.IsBlocked)
+            {
+                <strong>Заблокований</strong>
+            }
+            else
+            {
+                <strong>Активний</strong>
+            }
+        </div>
+
+        <div>
+            <span>Створено:</span>
+            <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id"
+           class="btn btn-primary">
+            Редагувати
+        </a>
+
+        <a asp-action="Index" class="btn btn-light">
+            Назад
+        </a>
+    </div>
+</div>

@@ -1,0 +1,62 @@
+﻿@model Vehicle
+
+@{
+    ViewData["Title"] = "Деталі машини";
+}
+
+<div class="details-grid">
+    <div class="panel">
+        <h2>@Model.Name</h2>
+
+        <div class="details-list">
+            <div><span>Номер:</span> <strong>@Model.PlateNumber</strong></div>
+            <div><span>Тип:</span> <strong>@Model.VehicleType</strong></div>
+            <div><span>Статус:</span> <strong>@Model.Status</strong></div>
+            <div><span>Підрозділ:</span> <strong>@Model.EmergencyUnit?.Name</strong></div>
+            <div><span>Координати:</span> <strong>@Model.CurrentLatitude, @Model.CurrentLongitude</strong></div>
+            <div><span>Останнє оновлення:</span> <strong>@Model.LastTelemetryAt?.ToString("dd.MM.yyyy HH:mm")</strong></div>
+        </div>
+
+        <div class="form-actions">
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редагувати</a>
+            }
+
+            <a asp-action="Index" class="btn btn-light">Назад</a>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Остання телеметрія</h3>
+
+        @if (Model.Telemetries.Any())
+        {
+            <table class="data-table compact">
+                <thead>
+                    <tr>
+                        <th>Час</th>
+                        <th>Координати</th>
+                        <th>Швидкість</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Telemetries)
+                    {
+                        <tr>
+                            <td>@item.RecordedAt.ToString("dd.MM HH:mm")</td>
+                            <td>@item.Latitude, @item.Longitude</td>
+                            <td>@item.SpeedKmh км/год</td>
+                            <td>@item.VehicleStatus</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="empty-text">Телеметрія ще не надходила.</p>
+        }
+    </div>
+</div>

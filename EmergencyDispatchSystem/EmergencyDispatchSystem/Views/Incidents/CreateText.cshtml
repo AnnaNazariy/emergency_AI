@@ -1,0 +1,22 @@
+﻿@model CreateTextIncidentViewModel
+
+@{
+    ViewData["Title"] = "Нове текстове звернення";
+}
+
+<div class="panel form-panel">
+    <form asp-action="CreateText" method="post" class="form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="Text"></label>
+            <textarea asp-for="Text" rows="8" placeholder="Наприклад: На вулиці Головній 120 горить квартира, люди всередині..."></textarea>
+            <span asp-validation-for="Text"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Проаналізувати через AI</button>
+            <a asp-action="Index" class="btn btn-light">Назад</a>
+        </div>
+    </form>
+</div>

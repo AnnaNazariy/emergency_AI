@@ -1,0 +1,88 @@
+﻿@model Incident
+
+@{
+    ViewData["Title"] = "Редагувати звернення";
+}
+
+<div class="panel form-panel">
+    <form asp-action="Edit" method="post" class="form">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="OriginalText" />
+        <input type="hidden" asp-for="Source" />
+        <input type="hidden" asp-for="CreatedAt" />
+
+        <div class="form-grid">
+            <div class="form-group wide">
+                <label asp-for="Transcript"></label>
+                <textarea asp-for="Transcript" rows="5"></textarea>
+                <span asp-validation-for="Transcript"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EventType"></label>
+                <select asp-for="EventType">
+                    <option value="fire">fire</option>
+                    <option value="traffic_accident">traffic_accident</option>
+                    <option value="gas_leak">gas_leak</option>
+                    <option value="flood">flood</option>
+                    <option value="medical">medical</option>
+                    <option value="unknown">unknown</option>
+                </select>
+                <span asp-validation-for="EventType"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EventTypeUk"></label>
+                <input asp-for="EventTypeUk" />
+                <span asp-validation-for="EventTypeUk"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="UrgencyLevel"></label>
+                <select asp-for="UrgencyLevel" asp-items="Html.GetEnumSelectList<UrgencyLevel>()"></select>
+                <span asp-validation-for="UrgencyLevel"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Confidence"></label>
+                <input asp-for="Confidence" type="number" step="0.01" min="0" max="1" />
+                <span asp-validation-for="Confidence"></span>
+            </div>
+
+            <div class="form-group wide">
+                <label asp-for="DetectedAddress"></label>
+                <input asp-for="DetectedAddress" />
+                <span asp-validation-for="DetectedAddress"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Latitude"></label>
+                <input asp-for="Latitude" type="number" step="0.000001" />
+                <span asp-validation-for="Latitude"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Longitude"></label>
+                <input asp-for="Longitude" type="number" step="0.000001" />
+                <span asp-validation-for="Longitude"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Status"></label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<IncidentStatus>()"></select>
+                <span asp-validation-for="Status"></span>
+            </div>
+
+            <div class="form-group wide">
+                <label asp-for="Warning"></label>
+                <input asp-for="Warning" />
+                <span asp-validation-for="Warning"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light">Назад</a>
+        </div>
+    </form>
+</div>

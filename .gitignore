@@ -1,0 +1,45 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Archives
+*.7z
+*.zip
+*.rar
+
+# Videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Audio
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.flac
+*.aac
+
+# Documents
+*.docx
+*.pptx
+
+# AI models
+*.safetensors
+*.pt
+*.pth
+*.bin
+checkpoint-*/
+
+# Uploads
+uploads/
+
+# Environment
+.env

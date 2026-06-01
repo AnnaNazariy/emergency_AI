@@ -1,0 +1,16 @@
+﻿@model Vehicle
+
+@{
+    ViewData["Title"] = "Додати машину";
+}
+
+<div class="panel form-panel">
+    <form asp-action="Create" method="post" class="form">
+        <partial name="_VehicleForm" model="Model" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Зберегти</button>
+            <a asp-action="Index" class="btn btn-light">Назад</a>
+        </div>
+    </form>
+</div>

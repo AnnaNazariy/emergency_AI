@@ -1,0 +1,27 @@
+﻿@model CreateAudioIncidentViewModel
+
+@{
+    ViewData["Title"] = "Нове аудіозвернення";
+}
+
+<div class="panel form-panel">
+    <form asp-action="CreateAudio" method="post" enctype="multipart/form-data" class="form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="AudioFile"></label>
+            <input asp-for="AudioFile" type="file" accept=".mp3,.wav,.m4a,.ogg,.webm" />
+            <span asp-validation-for="AudioFile"></span>
+        </div>
+
+        <p class="empty-text">
+            Система передасть файл у Python AI-модуль, Whisper розпізнає текст,
+            після чого XLM-RoBERTa визначить тип події та рівень терміновості.
+        </p>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Проаналізувати аудіо</button>
+            <a asp-action="Index" class="btn btn-light">Назад</a>
+        </div>
+    </form>
+</div>
